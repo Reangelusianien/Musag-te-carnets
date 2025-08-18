@@ -2,8 +2,8 @@ name: Deploy Quartz to GitHub Pages
 
 on:
   push:
-    branches: [ "v4", "main" ]   # déclenche au push sur v4 ou main
-  workflow_dispatch:              # déclenchement manuel (pas de branches ici)
+    branches: [ v4, main ]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -11,26 +11,29 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "pages"
+  group: pages
   cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: "18"
+          node-version: '22'          # ← Node 22 requis
+      - name: Ensure npm >= 10.9.2
+        run: |
+          corepack enable
+          corepack prepare npm@10.9.2 --activate
+          npm -v
       - name: Install dependencies
         run: npm ci || npm install
       - name: Build site
         run: npx quartz build
-      - name: Upload Pages artifact
+      - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: public
