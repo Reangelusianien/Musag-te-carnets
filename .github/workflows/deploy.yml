@@ -106,3 +106,9 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+        on:
+  push:
+    branches: [ v4, main ]   # ← ajoute ici ta branche courante si besoin
+  workflow_dispatch:
+
